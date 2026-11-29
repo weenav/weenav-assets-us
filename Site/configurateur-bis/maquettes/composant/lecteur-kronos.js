@@ -342,6 +342,35 @@
       image.src = mediaURL ? mediaURL(path) : new URL(path, url).href;
     }
 
+    // Préchargement en tâche de fond (Weenav, 29/11/2026) : sur un serveur distant, l'anticipation de 4 images
+    // ne suffit pas. On remplit le cache HTTP avec les images des WARM_AHEAD frames suivantes de la configuration
+    // affichée, dans le sens du défilement, avec WARM_PARALLEL téléchargements à la fois.
+    const WARM_AHEAD = config.warmAhead || 120, WARM_BACK = 12, WARM_PARALLEL = config.warmParallel || 8;
+    const warmed = new Set(); let warmQueue = [], warmActive = 0, warmKey = '';
+    function urlOf(path) { return mediaURL ? mediaURL(path) : new URL(path, url).href; }
+    function warmPump() {
+      while (!closed && warmActive < WARM_PARALLEL && warmQueue.length) {
+        const path = warmQueue.shift();
+        if (warmed.has(path) || sources.has(path) || pending.has(path)) continue;
+        warmed.add(path); warmActive++;
+        const img = new Image(); img.decoding = 'async';
+        if ('fetchPriority' in img) img.fetchPriority = 'low';
+        img.onload = img.onerror = () => { warmActive--; warmPump(); };
+        img.src = urlOf(path);
+      }
+    }
+    function warmFrom(frame) {
+      if (closed || !current) return;
+      const key = current.group + ':' + Math.round(frame / 10) + ':' + direction;
+      if (key === warmKey) return;
+      warmKey = key;
+      const list = [];
+      const push = f => { if (f >= FIRST && f < FRAMES) { const v = resolve(f); list.push(v.base); for (const l of v.layers) list.push(l.path); } };
+      for (let k = 5; k <= WARM_AHEAD; k++) push(frame + k * direction);
+      for (let k = 1; k <= WARM_BACK; k++) push(frame - k * direction);
+      warmQueue = list.filter(p => !warmed.has(p) && !sources.has(p));
+      warmPump();
+    }
     function fit(surface) {
       const box = canvas.getBoundingClientRect();
       const ratio = Math.min(global.devicePixelRatio || 1, 3);
@@ -540,6 +569,7 @@
       }
       while (recent.size > 30) recent.delete(recent.keys().next().value);
       schedule();
+      warmFrom(index);
       if (emit) describe();
     }
     function setIndex(value) {

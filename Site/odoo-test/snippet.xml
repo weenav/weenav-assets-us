@@ -118,5 +118,5 @@
 <script src="https://weenav.github.io/weenav-assets-us/Site/configurateur-bis/maquettes/medias/options/console-v2/manifest.js"></script>
 <script src="https://weenav.github.io/weenav-assets-us/Site/configurateur-bis/maquettes/medias/options/sans-details/garmin.js"></script>
 <script src="https://weenav.github.io/weenav-assets-us/Site/configurateur-bis/maquettes/medias/options/sans-details/trappe.js"></script>
-<script src="https://weenav.github.io/weenav-assets-us/Site/configurateur-bis/maquettes/composant/lecteur-kronos.js"></script>
+<script src="https://weenav.github.io/weenav-assets-us/Site/configurateur-bis/maquettes/composant/lecteur-kronos.js?v=w1"></script>
 <script src="https://weenav.github.io/weenav-assets-us/Site/maquette-configurateur-us/configuration.js?v=odoo1"></script>
