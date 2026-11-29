@@ -521,7 +521,7 @@
       for (const v of candidates) { work.add(v.base); for (const l of v.layers) work.add(l.path); }
       for (const path of work) {
         const exactAsset = neededNow.has(path);
-        if (pending.size >= (exactAsset ? 6 : 4)) continue;
+        if (pending.size >= (exactAsset ? 16 : 10)) continue; // Weenav 29/11 : 6/4 trop bas quand le film défile vite
         if (!exactAsset && requestedAhead.has(path)) continue;
         if (!sources.has(path) && !pending.has(path) && usable(path)) {
           if (!exactAsset) requestedAhead.add(path);
@@ -567,7 +567,7 @@
         const key = view.group + ':' + view.frame;
         recent.delete(key); recent.set(key, view);
       }
-      while (recent.size > 30) recent.delete(recent.keys().next().value);
+      while (recent.size > 120) recent.delete(recent.keys().next().value); // Weenav 29/11 : plus de vues de repli
       schedule();
       warmFrom(index);
       if (emit) describe();
@@ -578,12 +578,22 @@
       direction = n > index ? 1 : -1;
       requireExact = false; index = n; refresh();
     }
+    // Weenav 29/11/2026 : en défilement rapide, le lecteur ne peut pas décoder ~30 images composées par seconde
+    // et restait figé. On n'affiche alors qu'une image sur 2 ou 4, puis l'image exacte dès que le défilement s'arrête.
+    let speedT = 0, speedF = FIRST, speed = 0, settleTimer = 0;
     function syncScroll() {
       const y = currentY(), delta = y - lastY;
       if (Math.abs(delta) <= .01) return;
       lastY = y;
       if (playing) pause();
-      setIndex(filmFrame(interpolate(y, 'top', 'frame'), delta < 0));
+      const exact = filmFrame(interpolate(y, 'top', 'frame'), delta < 0);
+      const now = performance.now(), dt = Math.max(1, now - speedT);
+      if (now - speedT < 250) speed = speed * .6 + .4 * Math.abs(exact - speedF) * 1000 / dt; else speed = 0;
+      speedT = now; speedF = exact;
+      const step = speed > 70 ? 4 : speed > 35 ? 2 : 1;
+      setIndex(step > 1 ? Math.round(exact / step) * step : exact);
+      clearTimeout(settleTimer);
+      if (step > 1) settleTimer = setTimeout(() => { if (!closed) { speed = 0; setIndex(filmFrame(interpolate(currentY(), 'top', 'frame'), delta < 0)); } }, 140);
     }
     function onScroll() {
       if (!scrollRaf) scrollRaf = requestAnimationFrame(() => { scrollRaf = 0; if (!closed) syncScroll(); });
