@@ -3,3 +3,10 @@
 .wn-kronos-test .build-nav{height:0;overflow:hidden;padding:0;box-shadow:none}
 @media(max-width:799px){.wn-kronos-test{padding-top:84px}}
 .wn-kronos-test .deck-dock{top:0}
+/* Le thème Odoo définit déjà .step (pastilles rondes 5 rem, flex, fond blanc) : on rétablit le panneau du configurateur. */
+.wn-kronos-test .step{display:block;width:auto;height:auto;border:0;border-radius:0;background:transparent;color:inherit;justify-content:initial;align-items:initial}
+.wn-kronos-test .step[hidden]{display:none!important}
+.wn-kronos-test .step:hover{text-decoration:none}
+@media screen and (max-width:990px){.wn-kronos-test .step{width:auto;height:auto}}
+/* Notes internes masquées sur la page de test */
+.wn-kronos-test.no-notes .note{display:none}
