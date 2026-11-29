@@ -378,7 +378,8 @@
       for (let k = 25; k <= WARM_AHEAD; k++) order.push(frame + k * direction);
       for (let k = 25; k <= WARM_BACK + 24; k++) order.push(frame - k * direction);
       const list = [];
-      for (const f of order) if (f >= FIRST && f < FRAMES) for (const p of pathsFor(f)) if (!warmed.has(p) && !sources.has(p)) list.push(p);
+      const stepF = config.filmStep || 2;
+      for (const f of order) if (f >= FIRST && f < FRAMES && (f % stepF === 0 || Math.abs(f - frame) <= 3)) for (const p of pathsFor(f)) if (!warmed.has(p) && !sources.has(p)) list.push(p);
       warmQueue = list;
       warmPump();
     }
@@ -498,7 +499,7 @@
         Math.abs(filmTime(view.frame, false) - filmTime(shown.frame, false)) < 6;
       const activeBayBlend = continuous && bayBlend && now < blendStart + duration;
       const continueBay = activeBayBlend && side && sideOfBayCut(shown.frame) === side;
-      const adjacent = continuous && Math.abs(shown.frame - view.frame) === 1 && now - lastPaint < 100;
+      const adjacent = continuous && Math.abs(shown.frame - view.frame) <= 2 * (config.filmStep || 2) && now - lastPaint < 160;
       const blend = cross || continueBay || adjacent;
       if (tweenRaf) cancelAnimationFrame(tweenRaf);
       if (blend && !continueBay) {
@@ -510,7 +511,7 @@
       fit(target); drawTarget(view);
       if (!continueBay) {
         const reverse = cross && activeBayBlend ? 1 - clamp((now - blendStart) / duration, 0, 1) : 0;
-        duration = cross ? 200 : adjacent ? 12 : 0;
+        duration = cross ? 200 : adjacent ? 45 : 0;
         blendStart = now - reverse * duration;
         bayBlend = Boolean(cross);
         if (!blend) fromImage = null;
@@ -589,28 +590,47 @@
       direction = n > index ? 1 : -1;
       requireExact = false; index = n; refresh();
     }
-    // Weenav 29/11/2026 : en défilement rapide, le lecteur ne peut pas décoder ~30 images composées par seconde
-    // et restait figé. On n'affiche alors qu'une image sur 2 ou 4, puis l'image exacte dès que le défilement s'arrête.
-    let speedT = 0, speedF = FIRST, speed = 0, settleTimer = 0;
+    // Weenav 29/11/2026 : lissage du défilement. Une molette avance par crans (~10 images d'un coup) : au lieu de sauter,
+    // l'image rejoint la position du scroll en glissant (constante de temps GLIDE_MS). En mouvement rapide, le lecteur
+    // n'affiche qu'une image sur 2 ou 4 pour tenir le rythme de décodage, puis l'image exacte à l'arrivée.
+    const GLIDE_MS = config.glideMs || 140, GLIDE_MAX = config.glideMax || 110, FILM_STEP = config.filmStep || 2;
+    let glideTarget = FIRST, glideCur = FIRST, glideRaf = 0, glideT = 0, glideBack = false;
+    function glide(now) {
+      glideRaf = 0;
+      if (closed) return;
+      const dt = Math.min(64, Math.max(1, now - (glideT || now - 16)));
+      glideT = now;
+      const before = glideCur;
+      // Glissement exponentiel, vitesse plafonnée à GLIDE_MAX images/s pour éviter les sauts au départ d'un cran de molette.
+      let move = (glideTarget - glideCur) * (1 - Math.exp(-dt / GLIDE_MS));
+      const cap = GLIDE_MAX * dt / 1000;
+      if (Math.abs(move) > cap) move = Math.sign(move) * cap;
+      glideCur += move;
+      if (Math.abs(glideTarget - glideCur) < .5) glideCur = glideTarget;
+      const speed = Math.abs(glideCur - before) * 1000 / dt;
+      // Une image sur FILM_STEP pendant le mouvement (fondu court entre elles), image exacte à l'arrêt.
+      const step = glideCur === glideTarget ? 1 : speed > 160 ? FILM_STEP * 2 : FILM_STEP;
+      const f = step > 1 ? Math.round(glideCur / step) * step : Math.round(glideCur);
+      if (Math.round(f) !== index) { direction = f > index ? 1 : -1; requireExact = false; index = clamp(Math.round(f), FIRST, FRAMES - 1); refresh(); }
+      if (glideCur !== glideTarget) glideRaf = requestAnimationFrame(glide);
+      else glideT = 0;
+    }
     function syncScroll() {
       const y = currentY(), delta = y - lastY;
       if (Math.abs(delta) <= .01) return;
       lastY = y;
       if (playing) pause();
-      const exact = filmFrame(interpolate(y, 'top', 'frame'), delta < 0);
-      const now = performance.now(), dt = Math.max(1, now - speedT);
-      if (now - speedT < 250) speed = speed * .6 + .4 * Math.abs(exact - speedF) * 1000 / dt; else speed = 0;
-      speedT = now; speedF = exact;
-      const step = speed > 50 ? 4 : speed > 22 ? 2 : 1;
-      setIndex(step > 1 ? Math.round(exact / step) * step : exact);
-      clearTimeout(settleTimer);
-      if (step > 1) settleTimer = setTimeout(() => { if (!closed) { speed = 0; setIndex(filmFrame(interpolate(currentY(), 'top', 'frame'), delta < 0)); } }, 140);
+      glideBack = delta < 0;
+      glideTarget = clamp(filmFrame(interpolate(y, 'top', 'frame'), glideBack), FIRST, FRAMES - 1);
+      if (!glideRaf) { if (!glideT) glideCur = index; glideRaf = requestAnimationFrame(glide); }
     }
     function onScroll() {
       if (!scrollRaf) scrollRaf = requestAnimationFrame(() => { scrollRaf = 0; if (!closed) syncScroll(); });
     }
     function positionFrame(frame, movePage) {
       const n = clamp(Math.round(frame), FIRST, FRAMES - 1);
+      if (glideRaf) { cancelAnimationFrame(glideRaf); glideRaf = 0; glideT = 0; }
+      glideCur = glideTarget = n;
       setIndex(n);
       if (movePage) {
         scrollRoot.scrollTo({ top: interpolate(filmTime(n), 'frame', 'top'), behavior: 'instant' });
