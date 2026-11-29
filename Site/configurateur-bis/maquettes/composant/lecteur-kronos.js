@@ -345,7 +345,7 @@
     // Préchargement en tâche de fond (Weenav, 29/11/2026) : sur un serveur distant, l'anticipation de 4 images
     // ne suffit pas. On remplit le cache HTTP avec les images des WARM_AHEAD frames suivantes de la configuration
     // affichée, dans le sens du défilement, avec WARM_PARALLEL téléchargements à la fois.
-    const WARM_AHEAD = config.warmAhead || 120, WARM_BACK = 12, WARM_PARALLEL = config.warmParallel || 8;
+    const WARM_AHEAD = config.warmAhead || (global.innerWidth <= 760 ? 240 : FRAMES), WARM_BACK = 12, WARM_PARALLEL = config.warmParallel || 8;
     const warmed = new Set(); let warmQueue = [], warmActive = 0, warmKey = '';
     function urlOf(path) { return mediaURL ? mediaURL(path) : new URL(path, url).href; }
     function warmPump() {
