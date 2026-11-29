@@ -318,3 +318,19 @@
   if(location.hash&&location.hash!=='#build')requestAnimationFrame(deepLink);
   window.addEventListener('hashchange',deepLink);
 })();
+
+// Voyant temporaire de la page de test (Weenav, 29/11/2026) : avancement du « film assemblé ».
+(function(){
+  if(!window.WEENAV_SHOW_BAKE)return;
+  var el=document.createElement('div');
+  el.style.cssText='position:fixed;right:12px;bottom:12px;z-index:50;background:#132f55;color:#fff;font:600 12px Montserrat,Arial,sans-serif;padding:6px 10px;border-radius:8px;opacity:.9;pointer-events:none';
+  document.body.appendChild(el);
+  var last=-1,still=0,group='';
+  setInterval(function(){
+    var b=window.__kronosBake&&window.__kronosBake(); if(!b){el.textContent='Smooth mode: starting…';return}
+    if(b.groupe!==group){group=b.groupe;still=0;last=-1}
+    still=b.prets===last?still+1:0; last=b.prets;
+    var total=/\/false$/.test(b.groupe)?490:586;
+    el.textContent=(still>=3&&b.prets>0)?'Smooth mode: ready':'Smooth mode: preparing… '+Math.min(99,Math.round(100*b.prets/total))+' %';
+  },700);
+})();

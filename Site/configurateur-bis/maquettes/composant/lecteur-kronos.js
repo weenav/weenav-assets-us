@@ -577,11 +577,11 @@
       }
       return undefined;
     }
-    const BAKE_WORKERS = 3, inBake = new Set();
+    const BAKE_WORKERS = 4, inBake = new Set();
     let bakeRunning = 0;
     function nextFree() {
-      const from = Math.round(index / 2) * 2;
-      for (let k = 0; k < FRAMES; k += 2) for (const f of [from + k * direction, from - k * direction]) {
+      const from = index;
+      for (let k = 0; k < FRAMES; k++) for (const f of [from + k * direction, from - k * direction]) {
         if (f < FIRST || f >= FRAMES || baked.has(f) || inBake.has(f)) continue;
         if (!choices.batteries && f >= BAY_START && f < BAY_END) continue;
         return f;
@@ -625,8 +625,8 @@
     }
     function bitmapNear(f) {
       // Décode à l'avance quelques images prêtes autour de la position, dans le sens du mouvement.
-      for (let k = 0; k <= 16; k += 2) {
-        const g = Math.round(f / 2) * 2 + k * direction, blob = baked.get(g);
+      for (let k = 0; k <= 14; k++) {
+        const g = Math.round(f) + k * direction, blob = baked.get(g);
         if (blob && !bitmaps.has(g) && !decoding.has(g) && global.createImageBitmap) {
           decoding.add(g); const gen = bakeGen;
           createImageBitmap(blob).then(bm => { decoding.delete(g); if (gen === bakeGen) { bitmaps.set(g, bm); schedule(); } else bm.close && bm.close(); }, () => decoding.delete(g));
@@ -634,7 +634,7 @@
       }
       for (const key of [...bitmaps.keys()]) if (Math.abs(key - f) > 30) { const bm = bitmaps.get(key); bm.close && bm.close(); bitmaps.delete(key); }
       let best = null, dist = 1e9;
-      for (const [key, bm] of bitmaps) { const d = Math.abs(key - f); if (d < dist && d <= 6) { best = [key, bm]; dist = d; } }
+      for (const [key, bm] of bitmaps) { const d = Math.abs(key - f); if (d < dist && d <= 4) { best = [key, bm]; dist = d; } }
       return best;
     }
     function paintBaked(f) {
@@ -740,9 +740,10 @@
       if (Math.abs(glideTarget - glideCur) < .5) glideCur = glideTarget;
       const speed = Math.abs(glideCur - before) * 1000 / dt;
       // Une image sur FILM_STEP pendant le mouvement (fondu court entre elles), image exacte à l'arrêt.
-      const step = glideCur === glideTarget ? 1 : speed > 160 ? FILM_STEP * 2 : FILM_STEP;
+      const step = glideCur === glideTarget || bitmaps.size ? 1 : speed > 160 ? FILM_STEP * 2 : FILM_STEP;
       const f = step > 1 ? Math.round(glideCur / step) * step : Math.round(glideCur);
       if (Math.round(f) !== index) { direction = f > index ? 1 : -1; requireExact = false; index = clamp(Math.round(f), FIRST, FRAMES - 1); refresh(); }
+      if (BAKE && glideCur !== glideTarget && current) paintBaked(glideCur);
       if (glideCur !== glideTarget) glideRaf = requestAnimationFrame(glide);
       else { glideT = 0; bakedShown = false; shown = null; schedule(); }
     }
