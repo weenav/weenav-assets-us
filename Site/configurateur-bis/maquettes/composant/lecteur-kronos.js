@@ -601,7 +601,7 @@
       const now = performance.now(), dt = Math.max(1, now - speedT);
       if (now - speedT < 250) speed = speed * .6 + .4 * Math.abs(exact - speedF) * 1000 / dt; else speed = 0;
       speedT = now; speedF = exact;
-      const step = speed > 70 ? 4 : speed > 35 ? 2 : 1;
+      const step = speed > 50 ? 4 : speed > 22 ? 2 : 1;
       setIndex(step > 1 ? Math.round(exact / step) * step : exact);
       clearTimeout(settleTimer);
       if (step > 1) settleTimer = setTimeout(() => { if (!closed) { speed = 0; setIndex(filmFrame(interpolate(currentY(), 'top', 'frame'), delta < 0)); } }, 140);
