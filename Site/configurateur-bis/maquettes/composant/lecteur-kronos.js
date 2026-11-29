@@ -345,7 +345,7 @@
     // Préchargement en tâche de fond (Weenav, 29/11/2026) : sur un serveur distant, l'anticipation de 4 images
     // ne suffit pas. On remplit le cache HTTP avec les images des WARM_AHEAD frames suivantes de la configuration
     // affichée, dans le sens du défilement, avec WARM_PARALLEL téléchargements à la fois.
-    const WARM_AHEAD = config.warmAhead || (global.innerWidth <= 760 ? 240 : FRAMES), WARM_BACK = 12, WARM_PARALLEL = config.warmParallel || 8;
+    const WARM_AHEAD = config.warmAhead || (global.innerWidth <= 760 ? 240 : FRAMES), WARM_BACK = 12, WARM_PARALLEL = config.warmParallel || 10;
     const warmed = new Set(); let warmQueue = [], warmActive = 0, warmKey = '';
     function urlOf(path) { return mediaURL ? mediaURL(path) : new URL(path, url).href; }
     function warmPump() {
@@ -359,16 +359,27 @@
         img.src = urlOf(path);
       }
     }
+    // Liste des fichiers de chaque frame, calculée une seule fois par configuration (évite ~600 resolve() pendant le scroll).
+    let warmGroup = '', warmPaths = null;
+    function pathsFor(f) {
+      if (!warmPaths[f]) { const v = resolve(f); warmPaths[f] = [v.base, ...v.layers.map(l => l.path)]; }
+      return warmPaths[f];
+    }
     function warmFrom(frame) {
       if (closed || !current) return;
-      const key = current.group + ':' + Math.round(frame / 10) + ':' + direction;
+      if (current.group !== warmGroup) { warmGroup = current.group; warmPaths = []; warmKey = ''; }
+      const key = Math.round(frame / 8) + ':' + direction;
       if (key === warmKey) return;
       warmKey = key;
+      // D'abord le voisinage immédiat dans les deux sens (après un changement d'option, on peut repartir en arrière),
+      // puis la suite du parcours dans le sens du défilement.
+      const order = [];
+      for (let k = 1; k <= 24; k++) { order.push(frame + k * direction, frame - k * direction); }
+      for (let k = 25; k <= WARM_AHEAD; k++) order.push(frame + k * direction);
+      for (let k = 25; k <= WARM_BACK + 24; k++) order.push(frame - k * direction);
       const list = [];
-      const push = f => { if (f >= FIRST && f < FRAMES) { const v = resolve(f); list.push(v.base); for (const l of v.layers) list.push(l.path); } };
-      for (let k = 5; k <= WARM_AHEAD; k++) push(frame + k * direction);
-      for (let k = 1; k <= WARM_BACK; k++) push(frame - k * direction);
-      warmQueue = list.filter(p => !warmed.has(p) && !sources.has(p));
+      for (const f of order) if (f >= FIRST && f < FRAMES) for (const p of pathsFor(f)) if (!warmed.has(p) && !sources.has(p)) list.push(p);
+      warmQueue = list;
       warmPump();
     }
     function fit(surface) {
