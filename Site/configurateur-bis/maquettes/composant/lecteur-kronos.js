@@ -534,7 +534,7 @@
       return [Math.max(1, Math.round(w * sc)), Math.max(1, Math.round(h * sc))];
     }
     function loadDecoded(path) {
-      return new Promise(res => { const im = new Image(); im.decoding = 'async'; im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => res(im)); im.onerror = () => res(null); im.src = urlOf(path); });
+      return new Promise(res => { const im = new Image(); im.crossOrigin = 'anonymous'; im.decoding = 'async'; im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => res(im)); im.onerror = () => res(null); im.src = urlOf(path); });
     }
     function drawInto(c2, ph0, view, imgs, w, h) {
       const base = imgs.get(view.base);
@@ -602,7 +602,8 @@
           if (!imgs.get(view.base)) { baked.set(next, null); inBake.delete(next); continue; }
           const [w, h] = bakeDims(); if (out.width !== w || out.height !== h) { out.width = w; out.height = h; }
           drawInto(oc, ph0, view, imgs, w, h);
-          const blob = await new Promise(r => out.toBlob(r, 'image/jpeg', .86));
+          let blob = null;
+          try { blob = await new Promise(r => out.toBlob(r, 'image/jpeg', .86)); } catch (e) { baked.set(next, null); }
           inBake.delete(next);
           if (gen === bakeGen && blob) baked.set(next, blob);
         }
