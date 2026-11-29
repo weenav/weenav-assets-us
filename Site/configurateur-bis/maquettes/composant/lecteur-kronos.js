@@ -520,6 +520,133 @@
       nextImage = view; shown = view; drawBlend(now);
     }
 
+    // ===== Film assemblé (Weenav, 29/11/2026), principe des pages Apple =====
+    // En tâche de fond, chaque image paire du parcours est composée une fois (fond + calques) dans un canvas de taille
+    // modérée puis compressée en WebP. Pendant le mouvement, le lecteur ne dessine plus qu'UNE image prête par position.
+    const BAKE = config.bake !== false;
+    const BAKE_BUDGET = global.innerWidth <= 760 ? 900000 : 1600000;
+    let bakeGroup = '', bakeSizeKey = '', baked = new Map(), bakeGen = 0, bakedShown = false;
+    const bitmaps = new Map(), decoding = new Set();
+    global.__kronosBake = () => ({ prets: [...baked.values()].filter(Boolean).length, decodes: bitmaps.size, groupe: bakeGroup, taille: bakeSizeKey });
+    function bakeDims() {
+      const box = canvas.getBoundingClientRect(), w = Math.max(1, box.width), h = Math.max(1, box.height);
+      const sc = Math.min(global.devicePixelRatio || 1, Math.sqrt(BAKE_BUDGET / (w * h)));
+      return [Math.max(1, Math.round(w * sc)), Math.max(1, Math.round(h * sc))];
+    }
+    function loadDecoded(path) {
+      return new Promise(res => { const im = new Image(); im.decoding = 'async'; im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => res(im)); im.onerror = () => res(null); im.src = urlOf(path); });
+    }
+    function drawInto(c2, ph0, view, imgs, w, h) {
+      const base = imgs.get(view.base);
+      const nw = Math.max(900, base.naturalWidth), nh = Math.round(nw * 4 / 3);
+      if (ph0.width !== nw || ph0.height !== nh) { ph0.width = nw; ph0.height = nh; } 
+      const pc = ph0.getContext('2d'); pc.clearRect(0, 0, nw, nh); pc.imageSmoothingQuality = 'high';
+      const b = view.baseRect;
+      const dx = b ? b[0] * nw / 900 : 0, dy = b ? b[1] * nh / 1200 : 0, dw = b ? b[2] * nw / 900 : nw, dh = b ? b[3] * nh / 1200 : nh;
+      pc.drawImage(base, dx, dy, dw, dh);
+      view.layers.forEach((layer, i) => {
+        const im = imgs.get(layer.path); if (!im) return;
+        const [x, y, lw, lh] = layer.rect;
+        if (b && i < view.worldLayers) pc.drawImage(im, dx + x * dw / 900, dy + y * dh / 1200, lw * dw / 900, lh * dh / 1200);
+        else pc.drawImage(im, x * nw / 900, y * nh / 1200, lw * nw / 900, lh * nh / 1200);
+      });
+      const [top, bottom] = framing(view);
+      const scale = Math.min(w / nw, h / ((bottom - top) * nh));
+      const pw = scale * nw, ph = scale * nh, x = (w - pw) / 2, y = h / 2 - (top + bottom) * ph / 2;
+      const g = c2.createLinearGradient(0, y, 0, y + ph);
+      for (const fraction of [0, .25, .5, .75, 1]) {
+        const light = .745 - .18 * fraction - .12 * (fraction - .28) ** 2;
+        g.addColorStop(fraction, 'rgb(' + [219 + 36 * light, 230 + 27 * light, 232 + 25 * light].map(Math.round).join(',') + ')');
+      }
+      c2.fillStyle = g; c2.fillRect(0, 0, w, h);
+      const fade = Math.min(nw * .04, x / scale);
+      if (fade >= 1) {
+        const edge = pc.createLinearGradient(0, 0, nw, 0), span = fade / nw;
+        for (const [at, alpha] of [[0, 1], [.25, .844], [.5, .5], [.75, .156], [1, 0]]) { const col = 'rgba(0,0,0,' + alpha + ')'; edge.addColorStop(at * span, col); edge.addColorStop(1 - at * span, col); }
+        pc.globalCompositeOperation = 'destination-out'; pc.fillStyle = edge; pc.fillRect(0, 0, nw, nh); pc.globalCompositeOperation = 'source-over';
+      }
+      c2.imageSmoothingQuality = 'high'; c2.drawImage(ph0, x, y, pw, ph);
+    }
+    function nextToBake() {
+      // Image paire la plus proche de la position, en privilégiant le sens du défilement.
+      const from = Math.round(index / 2) * 2;
+      for (let k = 0; k < FRAMES; k += 2) for (const f of [from + k * direction, from - k * direction]) {
+        if (f < FIRST || f >= FRAMES || baked.has(f)) continue;
+        if (!choices.batteries && f >= BAY_START && f < BAY_END) continue;
+        return f;
+      }
+      return undefined;
+    }
+    const BAKE_WORKERS = 3, inBake = new Set();
+    let bakeRunning = 0;
+    function nextFree() {
+      const from = Math.round(index / 2) * 2;
+      for (let k = 0; k < FRAMES; k += 2) for (const f of [from + k * direction, from - k * direction]) {
+        if (f < FIRST || f >= FRAMES || baked.has(f) || inBake.has(f)) continue;
+        if (!choices.batteries && f >= BAY_START && f < BAY_END) continue;
+        return f;
+      }
+      return undefined;
+    }
+    async function bakeWorker() {
+      const gen = bakeGen, out = document.createElement('canvas'), oc = out.getContext('2d'), ph0 = document.createElement('canvas');
+      bakeRunning++;
+      try {
+        while (!closed && gen === bakeGen) {
+          const next = nextFree();
+          if (next === undefined) break;
+          inBake.add(next);
+          const view = resolve(next), paths = [view.base, ...view.layers.map(l => l.path)];
+          const imgs = new Map((await Promise.all(paths.map(p => loadDecoded(p).then(im => [p, im])))).filter(e => e[1]));
+          if (gen !== bakeGen) break;
+          if (!imgs.get(view.base)) { baked.set(next, null); inBake.delete(next); continue; }
+          const [w, h] = bakeDims(); if (out.width !== w || out.height !== h) { out.width = w; out.height = h; }
+          drawInto(oc, ph0, view, imgs, w, h);
+          const blob = await new Promise(r => out.toBlob(r, 'image/jpeg', .86));
+          inBake.delete(next);
+          if (gen === bakeGen && blob) baked.set(next, blob);
+        }
+      } finally { bakeRunning--; }
+    }
+    function bakeLoop() {
+      if (!BAKE || closed || !current) return;
+      if (nextFree() === undefined) return;
+      for (let i = bakeRunning; i < BAKE_WORKERS; i++) bakeWorker();
+    }
+    function bakeSync() {
+      if (!BAKE || !current) return;
+      const [w, h] = bakeDims(), size = w + 'x' + h;
+      if (current.group !== bakeGroup || size !== bakeSizeKey) {
+        bakeGroup = current.group; bakeSizeKey = size; bakeGen++;
+        baked = new Map(); inBake.clear(); for (const bm of bitmaps.values()) bm.close && bm.close(); bitmaps.clear(); decoding.clear();
+      }
+      bakeLoop();
+    }
+    function bitmapNear(f) {
+      // Décode à l'avance quelques images prêtes autour de la position, dans le sens du mouvement.
+      for (let k = 0; k <= 16; k += 2) {
+        const g = Math.round(f / 2) * 2 + k * direction, blob = baked.get(g);
+        if (blob && !bitmaps.has(g) && !decoding.has(g) && global.createImageBitmap) {
+          decoding.add(g); const gen = bakeGen;
+          createImageBitmap(blob).then(bm => { decoding.delete(g); if (gen === bakeGen) { bitmaps.set(g, bm); schedule(); } else bm.close && bm.close(); }, () => decoding.delete(g));
+        }
+      }
+      for (const key of [...bitmaps.keys()]) if (Math.abs(key - f) > 30) { const bm = bitmaps.get(key); bm.close && bm.close(); bitmaps.delete(key); }
+      let best = null, dist = 1e9;
+      for (const [key, bm] of bitmaps) { const d = Math.abs(key - f); if (d < dist && d <= 6) { best = [key, bm]; dist = d; } }
+      return best;
+    }
+    function paintBaked(f) {
+      const hit = bitmapNear(f);
+      if (!hit) return false;
+      fit(canvas);
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'copy'; ctx.imageSmoothingQuality = 'low';
+      ctx.drawImage(hit[1], 0, 0, canvas.width, canvas.height);
+      ctx.globalCompositeOperation = 'source-over';
+      bakedShown = true; shown = null;
+      announcePaint(resolve(hit[0]));
+      return true;
+    }
     function flush() {
       renderRaf = 0;
       if (closed || !current) return;
@@ -540,6 +667,8 @@
           load(path, exactAsset);
         }
       }
+      bakeSync();
+      if (BAKE && moving() && paintBaked(current.frame)) return;
       let best = ready(current) ? current : null;
       if (!best && !requireExact) {
         let distance = shown && shown.group === current.group ? Math.abs(shown.frame - current.frame) : Infinity;
@@ -593,6 +722,7 @@
     // Weenav 29/11/2026 : lissage du défilement. Une molette avance par crans (~10 images d'un coup) : au lieu de sauter,
     // l'image rejoint la position du scroll en glissant (constante de temps GLIDE_MS). En mouvement rapide, le lecteur
     // n'affiche qu'une image sur 2 ou 4 pour tenir le rythme de décodage, puis l'image exacte à l'arrivée.
+    function moving() { try { return glideRaf !== 0 || glideCur !== glideTarget; } catch (e) { return false; } }
     const GLIDE_MS = config.glideMs || 140, GLIDE_MAX = config.glideMax || 110, FILM_STEP = config.filmStep || 2;
     let glideTarget = FIRST, glideCur = FIRST, glideRaf = 0, glideT = 0, glideBack = false;
     function glide(now) {
@@ -613,7 +743,7 @@
       const f = step > 1 ? Math.round(glideCur / step) * step : Math.round(glideCur);
       if (Math.round(f) !== index) { direction = f > index ? 1 : -1; requireExact = false; index = clamp(Math.round(f), FIRST, FRAMES - 1); refresh(); }
       if (glideCur !== glideTarget) glideRaf = requestAnimationFrame(glide);
-      else glideT = 0;
+      else { glideT = 0; bakedShown = false; shown = null; schedule(); }
     }
     function syncScroll() {
       const y = currentY(), delta = y - lastY;
