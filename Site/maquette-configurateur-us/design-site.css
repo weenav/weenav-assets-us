@@ -1,0 +1,82 @@
+/* Design de weenav.com appliqué au configurateur US (29/11/2026).
+   Relevé sur le site en ligne : Montserrat, titres MicrogrammaD (WeenavDisplay), bleu #132f55,
+   texte #2c2f48, rouge #d12b3d, options bordées #c8d7e9 arrondies 9,6 px, choix actif bordé de rouge,
+   en-tête en pilule blanche, pied de page gris clair #f1f2f4. Les autres règles restent dans configuration.css. */
+:root{--nav-h:84px;--navy:#132f55;--ink:#2c2f48;--red:#d12b3d;--line:#dbe4ef;--muted:#5d6479;--opt-line:#c8d7e9;--foot:#f1f2f4;
+  --f-body:Montserrat,"Helvetica Neue",Arial,sans-serif;--f-display:WeenavDisplay,"Arial Black",Arial,sans-serif}
+body{font-family:var(--f-body);color:var(--ink)}
+
+/* En-tête du site */
+.site-header.build-nav{height:var(--nav-h);background:#fff;color:var(--navy);display:flex;align-items:center;padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));box-shadow:0 1px 0 var(--line)}
+.site-header .pill{flex:1;display:flex;align-items:center;gap:22px;height:64px;padding:0 10px 0 26px;background:#fff;border-radius:800px;box-shadow:0 2px 3px 2px rgba(0,0,0,.08);position:relative}
+.site-header .logo img{display:block;filter:none;width:112px;height:40px;object-fit:contain}
+.site-header .menu{display:flex;align-items:center;gap:22px;margin-left:8px}
+.site-header .menu a,.site-header .menu span{color:var(--navy);font:700 .93rem var(--f-body);text-decoration:none;border:0;padding:0}
+.site-header .menu a:hover{color:var(--red);text-decoration:none}
+.site-header .menu span[aria-current]{color:var(--red)}
+.site-header .market{margin-left:auto;border:0;padding:0;color:var(--navy);font:600 .85rem var(--f-body)}
+.site-header #notesToggle{margin-left:0;border:1px solid var(--opt-line);color:var(--muted);background:#fff;border-radius:8px;font:600 .7rem var(--f-body);padding:6px 10px}
+.site-header .contact{background:var(--red);color:#fff;border-radius:12px;padding:12px 24px;font:400 1rem var(--f-body);text-decoration:none;white-space:nowrap}
+.site-header .contact:hover{filter:brightness(.93);text-decoration:none}
+.menu-toggle{display:none}
+
+/* Titres, étapes et options au style du site */
+.step .eyebrow{color:var(--red);font:400 .875rem var(--f-body);letter-spacing:.06em;text-transform:uppercase}
+.step h1,.step h2,#stageName,.budget-main>strong,.subtotal strong,.dialog-head h2{font-family:var(--f-display);color:var(--navy);letter-spacing:0}
+.step h1,.step h2{font-size:clamp(1.45rem,1.9vw,2.15rem);line-height:1.15}
+.step h3.label{font:600 .92rem var(--f-body);color:var(--ink)}
+.opt,.equipment{border:1px solid var(--opt-line);border-radius:9.6px}
+.opt{font-family:var(--f-body);color:var(--ink);padding:11px 13px}
+.opt b{font-weight:600}
+.opt:hover{border-color:var(--navy)}
+.opt[aria-pressed="true"]{border:2px solid var(--red);box-shadow:none;background:#fff;padding:10px 12px}
+.sw[aria-pressed="true"]{outline:2px solid var(--red)}
+.callout,.equipment{background:#f6f8fb;border-left:3px solid var(--opt-line)}
+.next,.secondary,.text-button{color:var(--navy);border-bottom-color:var(--red)}
+.next:hover,.secondary:hover,.text-button:hover{color:var(--red)}
+.btn{border-radius:12px;font-family:var(--f-body)}
+.btn-red{background:var(--red)}
+.budget-head{background:#f6f8fb}
+.budget-main>strong{font-size:clamp(1.6rem,2vw,2.3rem)}
+.step .dual-choice{border-color:var(--opt-line);border-radius:9.6px}
+.dual-choice input:checked{background:var(--red);border-color:var(--red)}
+.final-photo{margin:14px 0 4px;background:#f3f6f9;border-radius:9.6px;overflow:hidden}
+.final-photo img{display:block;width:100%;height:auto}
+.final-photo figcaption{font-size:.68rem;color:var(--muted);padding:6px 10px}
+
+/* Photo HD superposée sur la vue finale */
+.stage-picture .stage-hd{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;transition:opacity .35s ease}
+.stage-picture .stage-hd.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.stage-picture .stage-hd{transition:none}}
+
+.form-grid textarea{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--opt-line);border-radius:8px;padding:9px 10px;width:100%;min-width:0;resize:vertical}
+
+/* Pied de page du site */
+.site-footer{background:var(--foot);color:var(--ink);padding:48px max(24px,env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left))}
+.site-footer .cols{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:28px}
+.site-footer img{width:120px;height:44px;object-fit:contain}
+.site-footer p{font-size:.85rem;color:var(--muted);max-width:30ch}
+.site-footer h4{font:700 .95rem var(--f-body);color:var(--navy);margin:0 0 10px}
+.site-footer a,.site-footer span{display:block;color:var(--ink);font-size:.85rem;text-decoration:none;margin:0 0 7px}
+.site-footer a:hover{color:var(--red)}
+.site-footer .legal{max-width:1180px;margin:30px auto 0;border-top:1px solid #d9dde4;padding-top:14px;font-size:.75rem}
+
+@media(max-width:1180px){.site-header .menu{gap:14px}.site-header .menu a,.site-header .menu span{font-size:.82rem}.site-header .contact{padding:10px 16px;font-size:.9rem}}
+@media(max-width:1000px){
+  .menu-toggle{display:inline-flex;margin-left:auto;border:1px solid var(--opt-line);background:#fff;border-radius:10px;padding:7px 12px;font:600 .8rem var(--f-body);color:var(--navy)}
+  .site-header .market{margin-left:0}
+  .site-header .menu{display:none;position:absolute;top:calc(100% + 8px);left:0;right:0;flex-direction:column;align-items:flex-start;gap:14px;background:#fff;border-radius:18px;padding:18px 22px;box-shadow:0 8px 24px rgba(19,47,85,.16);z-index:30;margin:0}
+  .site-header .menu.open{display:flex}
+}
+@media(max-width:799px){
+  :root{--nav-h:60px}
+  .site-header .pill{height:48px;gap:10px;padding:0 6px 0 14px}
+  .site-header .logo img{width:86px;height:30px}
+  .site-header .contact{padding:7px 12px;font-size:.78rem;border-radius:10px}
+  .site-header #notesToggle,.site-header .market{display:none}
+  .menu-toggle{padding:5px 10px;font-size:.74rem}
+  .site-footer .cols{grid-template-columns:1fr 1fr}
+  .site-footer .cols>div:first-child{grid-column:1/-1}
+}
+@media(max-height:450px) and (max-width:799px){:root{--nav-h:44px}.site-header .pill{height:36px}}
+@media print{.site-footer{display:none}}
