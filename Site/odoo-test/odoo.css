@@ -1,0 +1,5 @@
+/* Adaptation à une page Odoo (29/11/2026) : l'en-tête et le pied de page sont ceux du site. */
+.wn-kronos-test{--nav-h:0px;padding-top:110px;background:#fff}
+.wn-kronos-test .build-nav{height:0;overflow:hidden;padding:0;box-shadow:none}
+@media(max-width:799px){.wn-kronos-test{padding-top:84px}}
+.wn-kronos-test .deck-dock{top:0}

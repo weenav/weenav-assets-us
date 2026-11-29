@@ -1,0 +1,125 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Aperçu bloc Odoo</title></head><body style="margin:0;font-family:Montserrat,Arial"><header style="position:absolute;top:0;left:0;right:0;height:98px;display:flex;align-items:center;padding:0 24px;z-index:9"><div style="flex:1;height:66px;border-radius:800px;background:#fff;box-shadow:0 2px 3px 2px rgba(0,0,0,.1);display:flex;align-items:center;padding:0 24px;font-weight:700;color:#132f55">En-tête Odoo (simulé)</div></header>
+<link rel="stylesheet" href="https://weenav.github.io/weenav-assets-us/Site/odoo-test/base.css"/>
+<link rel="stylesheet" href="https://weenav.github.io/weenav-assets-us/Site/maquette-configurateur-us/configuration.css"/>
+<link rel="stylesheet" href="https://weenav.github.io/weenav-assets-us/Site/maquette-configurateur-us/design-site.css"/>
+<link rel="stylesheet" href="https://weenav.github.io/weenav-assets-us/Site/odoo-test/odoo.css"/>
+<div class="wn-kronos-test no-notes">
+<div class="build-nav" aria-hidden="true"/>
+<button id="notesToggle" type="button" hidden="hidden">Show notes</button><button id="menuToggle" type="button" hidden="hidden"/><div id="siteMenu" hidden="hidden"/>
+<main class="builder" id="build"><div class="deck-dock">
+  <aside class="stage" aria-label="Your installation">
+    <div class="stage-picture">
+      <canvas id="motorCanvas" tabindex="0" role="img" aria-label="KRONOS installation"/><canvas id="stageHD" class="stage-hd" aria-hidden="true"/>
+      <img hidden="" id="stageImg" alt="KRONOS Light product photograph"/>
+    </div>
+    <div class="stage-caption"><div><strong id="stageName">KRONOS 300</strong><span id="stageSub">Carmine red · Single</span></div><div class="chapter-status"><span id="viewCounter">1 / 6</span><span id="viewTitle">Motor</span></div></div>
+    <p id="viewNote" class="view-note" hidden=""/>
+  </aside>
+  <div class="steps">
+    <div class="budget-head">
+      <div class="budget-title">Your KRONOS, per month</div>
+      <div class="budget-main"><strong id="budgetPayment" aria-live="polite"/><button class="text-button" type="button" data-open="summary">Adjust financing</button></div>
+      <div id="budgetTerms" class="budget-terms"/>
+      <div id="budgetScope" class="budget-scope"/>
+    </div>
+    <div class="panel-scroll" id="panelScroll" tabindex="-1">
+<section class="step" id="choose-motor" aria-labelledby="title-choose-motor"><div class="eyebrow">Step 1 · Motor</div><h1 tabindex="-1" id="title-choose-motor">Build your KRONOS</h1>
+<p>Choose your outboard, power and finish. Scroll to see it installed.</p>
+<div class="opts" id="motorOpts" role="group" aria-label="Motor family"/>
+<h3 class="label">Power</h3><div class="opts c3" id="powerOpts" role="group" aria-label="Power"/>
+<h3 class="label">Finish</h3><div class="swatches" id="swatches" role="group" aria-label="Motor finish"/>
+<p class="finish-line"><strong id="colorName">Carmine red</strong> <span id="colorPrice"/></p>
+<button class="secondary motor-supply" id="motorSupply" type="button">Choose motor only</button><span class="note" lang="fr">KRONOS 300 rouge par défaut (le 300 ch et plus est le premier segment US : 39 700 moteurs en 2025). « Single / Twin / Triple / Quad » au lieu de 1-2-3-4. ARION retiré de la version US (cible : hors-bord en Floride) ; à garder en lien discret si tu préfères.</span><a class="next" href="#transom">Continue to the transom<span aria-hidden="true">↓</span></a></section>
+<section class="step" hidden="" inert="" id="transom" aria-labelledby="title-transom"><div class="eyebrow">Step 2 · Transom</div><h2 tabindex="-1" id="title-transom">Mount the motors</h2>
+<p id="transomIntro">Choose the number of outboards on your transom.</p>
+<div class="opts c2" id="countOpts" role="group" aria-label="Outboard count"/>
+<p class="hint" id="countHint"/><button class="secondary" id="restoreSupply" type="button" hidden="">Add batteries to this build</button>
+<a class="next" href="#battery">Continue to the battery bay<span aria-hidden="true">↓</span></a></section>
+<section class="step" hidden="" inert="" id="battery" aria-labelledby="title-battery"><div class="eyebrow">Step 3 · Battery bay</div><h2 tabindex="-1" id="title-battery">Battery bay</h2>
+<div id="supplyOpts" class="opts c2" role="group" aria-label="Battery supply"/><p id="battIntro"/>
+<div class="opts c2" id="packOpts" role="group" aria-label="Battery pack"/>
+<div id="kronosBatt" class="callout" hidden=""><strong>Forward battery bay</strong><br/>The cutaway shows ZYONIX modules installed under the forward deck. The illustration is the same for every pack; final sizing is confirmed for your hull, cruising speed and load.</div>
+<p class="hint" id="rangeHint"/>
+<span class="note" lang="fr">Light : départ sur le Pack M au lieu du XS (fini le « 55 min » qui fait peur). KRONOS : packs XS à XL chiffrés à 3 490 $ le module (XS par défaut), sans autonomie (à fournir par la technique pour 250 et 300 ch). L'image du lecteur montre toujours la même cale, quel que soit le pack. Prix des packs Light calculés à 3 490 $ le module de 5,43 kWh, à vérifier.</span><a class="next" href="#charging">Continue to charging<span aria-hidden="true">↓</span></a></section>
+<section class="step" hidden="" inert="" id="charging" aria-labelledby="title-charging"><div class="eyebrow">Step 4 · Charging</div><h2 tabindex="-1" id="title-charging">Charging</h2>
+<p id="chargeIntro"/>
+<div id="ccsEquipment"><div class="equipment"><strong>19.2 kW onboard AC charger</strong><span>240 V / 80 A · Included in the equipment estimate</span></div><div class="equipment"><strong>CCS2 dockside connection</strong><span>DC fast charging shown in the installation</span></div>
+<button class="secondary" type="button" id="showConnection" data-jump="436">See the connector engage</button></div>
+<div class="opts" id="chargeOpts" role="group" aria-label="Onboard charger"/>
+<p class="hint" id="chargeCallout"/>
+<span class="note" lang="fr">Temps écrits « 3 hr 40 min » au lieu de « 3h40 ». Le frein n° 1 des Américains est le temps de recharge (49 %) : on l'affiche en clair, avec le cas de la borne de marina 50 A.</span><a class="next" href="#helm">Continue to the helm<span aria-hidden="true">↓</span></a></section>
+<section class="step" hidden="" inert="" id="helm" aria-labelledby="title-helm"><div class="eyebrow">Step 5 · Helm</div><h2 tabindex="-1" id="title-helm">Displays &amp; controls</h2>
+<p id="helmIntro">Choose a flush-mounted Garmin GPSMAP display for the Weenav app.</p>
+<div class="opts" id="screenOpts" role="group" aria-label="Helm display"/>
+<label id="dualField" class="dual-choice"><input id="dualDisplay" type="checkbox" role="switch"/><span><strong>Dual Garmin displays</strong><small>Add a second display of the selected size. Additional equipment quoted separately.</small></span></label>
+<h3 class="label">Throttle</h3><div class="equipment"><strong id="helmDoris"/><span id="controlHint"/></div>
+<span class="note" lang="fr">Pouces écrits 12" (et non 12''). Écarts de prix KRONOS déduits de ceux du Light (12" de série), à vérifier.</span><a class="next" href="#installed">Review your KRONOS system<span aria-hidden="true">↓</span></a></section>
+<section class="step" hidden="" inert="" id="installed" aria-labelledby="title-installed"><div class="eyebrow">Step 6 · Your configuration</div><h2 tabindex="-1" id="title-installed">Your KRONOS system</h2>
+<p id="installedIntro"/><ul class="build-detail" id="installedList"/>
+<div class="subtotal"><span>Equipment subtotal</span><strong id="equipmentTotal"/></div>
+<p class="hint">US dollars, before tax and installation. Final equipment prices are confirmed with your project.</p>
+
+<div class="recap-actions"><button class="btn btn-red" type="button" data-open="quote">Prepare my quote</button><button class="text-button" data-open="summary" type="button">Review estimated costs</button></div>
+<a class="secondary" href="#battery">Edit battery supply</a><figure id="finalFrame" class="final-photo" hidden=""><img id="finalPhoto" alt="" loading="lazy" decoding="async" width="2160" height="1620"/><figcaption>Studio rendering of your KRONOS system. Boat shown for illustration only, not included.</figcaption></figure></section>
+</div></div></div></main>
+
+<dialog id="summary" class="finance-dialog" aria-labelledby="finTitle"><header class="dialog-head"><h2 id="finTitle">Your financing estimate</h2><button type="button" data-close="summary">Close</button></header><div class="disclosure-body"><p class="field-hint">Adjust the assumptions to estimate ownership costs.</p><div class="summary"><div class="card-navy">
+          <div class="muted">Estimated monthly payment</div>
+          <div class="big" id="monthly">$0<small>/mo</small></div>
+          <div class="muted" id="cashLine"/><p class="muted" id="financeBalance"/>
+          <div class="ctl"><span>Loan term</span><div class="seg" id="termSeg"/></div>
+          <div class="ctl"><span>Down payment</span><div class="seg" id="downSeg"/></div>
+          <div class="ctl"><label for="apr">APR (example)</label><input id="apr" type="number" step="0.01" min="0" max="20" value="7.99" inputmode="decimal"/></div>
+          <ul class="rows" id="priceRows"/>
+          <div class="hero-cta"><a class="btn btn-red" href="#quote">Prepare my request</a></div>
+          <p class="muted" style="margin-top:12px">Illustrative pricing in US dollars, before taxes and installation. Battery packs are priced at $3,490 per 5.43 kWh module. Financing is an example and availability depends on the lender.</p>
+          <span class="note" lang="fr">Crédit sur 15 ans par défaut (un tiers des acheteurs trouvent le bateau accessible grâce au 15 ans). Taux de 7,99 % <b>à remplacer par celui d'un partenaire financement</b>. Retrait de « excl. tax » sur chaque prix, de la mention française sur le crédit et des « grants » (aucune aide fédérale). <b>Droits de douane de 15 %</b> : qui les paie ? Le prix affiché reprend le même chiffre qu'en euros.</span>
+        </div>
+        <div class="tco">
+          <h3>Compare operating costs</h3>
+          <p class="hint" style="margin-top:4px">Adjust the inputs to compare costs for your own use. The example assumes 7.5 kWh per US gallon and $900 per motor per year in avoided maintenance.</p>
+          <div class="inputs">
+            <label>Hours on the water per year<input id="hours" type="number" min="10" max="2000" value="120" inputmode="numeric"/></label>
+            <label>Gas burn, average (gal/hr)<input id="gph" type="number" step="0.5" min="1" max="60" value="9" inputmode="decimal"/></label>
+            <label>Gas price at the dock ($/gal)<input id="gas" type="number" step="0.05" min="1" max="10" value="4.75" inputmode="decimal"/></label>
+            <label>Electricity ($/kWh)<input id="elec" type="number" step="0.01" min="0.05" max="1" value="0.17" inputmode="decimal"/></label>
+          </div>
+          <div class="kpis">
+            <div>Gallons not bought / yr<b id="kGal">0</b></div>
+            <div>Annual difference<b id="kYear">$0</b></div>
+            <div>Difference over loan term<b id="kLoan">$0</b></div>
+          </div>
+          <div class="net">Payment minus savings: <b id="netMonthly">$0/mo</b> <span class="hint" id="netHint"/></div>
+          <span class="note" lang="fr">Coût total de possession en dollars et en gallons, comme le demande le dossier mission. Hypothèses d'exemple à valider : 120 h/an, 9 gal/h de moyenne pour un 300 ch, essence à 4,75 $ à la pompe de marina (3,91 $ à la pompe routière, AAA 12/11), électricité 0,17 $/kWh, entretien thermique évité 900 $/an, 1 gallon remplacé = 7,5 kWh (même ratio que le configurateur actuel).</span>
+        </div>
+      </div></div></dialog>
+<dialog id="quote" class="finance-dialog" aria-labelledby="trial"><header class="dialog-head"><h2 id="trial">Prepare your quote request</h2><button type="button" data-close="quote">Close</button></header><div class="disclosure-body"><p class="field-hint">Download your configuration and contact details for a conversation with Weenav.</p><form id="quoteForm">
+        <div class="form-grid">
+          <label>First name *<input id="fFirst" required="" autocomplete="given-name"/></label>
+          <label>Last name *<input id="fLast" required="" autocomplete="family-name"/></label>
+          <label>Email *<input id="fEmail" type="email" required="" autocomplete="email"/></label>
+          <label>Phone<input id="fPhone" type="tel" autocomplete="tel" placeholder="(305) 555-0123"/></label>
+          <label>ZIP code *<input id="fZip" required="" pattern="[0-9]{5}(-[0-9]{4})?" inputmode="numeric" autocomplete="postal-code" maxlength="10"/></label>
+          <label>When do you plan to buy?<select id="fWhen"><option>In the next 3 months</option><option>3 to 12 months</option><option>Just looking</option></select></label>
+          <label class="full">Tell us about your boat *<textarea id="fBoat" required="" rows="3" placeholder="Make, model and length (ft), current engines, how you use it. e.g. Scout 235 XSF, 23 ft, single 300 hp gas outboard, inshore fishing in Tampa Bay"/></label>
+          <label class="full check"><input id="fTrial" type="checkbox"/> I'd like to ask about a sea trial in Florida</label>
+          <label class="full check"><input id="fDealer" type="checkbox"/> I'm a dealer or a boat builder</label>
+        </div>
+        <div class="hero-cta"><button class="btn btn-red" type="submit">Download my request</button></div>
+        <p class="fine">Your download stays on this device. The form does not send a message.</p>
+        <p class="sent" id="sent" role="status">Your build summary is ready.</p>
+      </form><span class="note" lang="fr">Formulaire américain : prénom puis nom, ZIP au lieu du pays (le pays est forcément les États-Unis), bateau, échéance d'achat (qualifie le lead), essai, case revendeur/chantier (cible prioritaire du dossier). Chaque nouveau champ doit être créé côté formulaire Odoo : à voir ensemble (pas de Studio facturé).</span></div></dialog>
+
+</div>
+<script>window.WEENAV_KRONOS_ROOT="https://weenav.github.io/weenav-assets-us/Site/";window.WEENAV_KRONOS_PHOTOS="https://weenav.github.io/weenav-assets-us/Site/photos-absentes/";window.WEENAV_STATIC_ASSET=function(p){return "https://weenav.github.io/weenav-assets-us/Site/maquette-configurateur-us/"+p};</script>
+<script src="https://weenav.github.io/weenav-assets-us/Site/configurateur-bis/maquettes/medias/options/variantes.js"/>
+<script src="https://weenav.github.io/weenav-assets-us/Site/configurateur-bis/maquettes/medias/options/teintes.js"/>
+<script src="https://weenav.github.io/weenav-assets-us/Site/configurateur-bis/maquettes/medias/power250/manifest.js"/>
+<script src="https://weenav.github.io/weenav-assets-us/Site/configurateur-bis/maquettes/medias/options/batteries-v2/manifest.js"/>
+<script src="https://weenav.github.io/weenav-assets-us/Site/configurateur-bis/maquettes/medias/options/console-v2/manifest.js"/>
+<script src="https://weenav.github.io/weenav-assets-us/Site/configurateur-bis/maquettes/medias/options/sans-details/garmin.js"/>
+<script src="https://weenav.github.io/weenav-assets-us/Site/configurateur-bis/maquettes/medias/options/sans-details/trappe.js"/>
+<script src="https://weenav.github.io/weenav-assets-us/Site/configurateur-bis/maquettes/composant/lecteur-kronos.js"/>
+<script src="https://weenav.github.io/weenav-assets-us/Site/maquette-configurateur-us/configuration.js?v=odoo1"/>
+
+<footer style="background:#f1f2f4;padding:60px 24px">Pied de page Odoo (simulé)</footer></body></html>

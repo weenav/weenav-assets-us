@@ -163,7 +163,7 @@
   $('notesToggle').addEventListener('click',function(){var off=document.body.classList.toggle('no-notes');this.setAttribute('aria-pressed',off?'false':'true');this.textContent=off?'Show notes':'Hide notes';if(player)requestAnimationFrame(()=>player.resize())});
 
   // Photo HD du récapitulatif : index.json n'est chargé qu'à l'approche de la fin du parcours.
-  var photoIndex=null, photoIndexLoading=false, PHOTOS='../../Photos_finales_KRONOS/';
+  var photoIndex=null, photoIndexLoading=false, PHOTOS=window.WEENAV_KRONOS_PHOTOS||'../../Photos_finales_KRONOS/';
   function loadFinalPhoto(){
     if(s.motor!=='kronos'){$('finalFrame').hidden=true;return;}
     if(!photoIndex){
@@ -270,7 +270,7 @@
     var options={power:P().hp,motors:n(),screen:['standard','gpsmap15','gpsmap16'][s.screen],dual:s.dual,batteries:s.batteries,color:selectedColor().ral};
     if(!player && !staleViewer){
       try{
-        player=WeenavKronos.mount({canvas:$('motorCanvas'),track:$('build'),baseURL:'../configurateur-bis/maquettes/medias/',locale:'en',stageFit:'panorama',initial:options,getScrollStops:stops,onPaint:painted,
+        player=WeenavKronos.mount({canvas:$('motorCanvas'),track:$('build'),baseURL:(window.WEENAV_KRONOS_ROOT||'../')+'configurateur-bis/maquettes/medias/',locale:'en',stageFit:'panorama',initial:options,getScrollStops:stops,onPaint:painted,
           onError:function(){ $('viewNote').textContent='This image could not be loaded.';$('viewNote').hidden=false;}});
       }catch(e){staleViewer=true;$('viewNote').textContent='The installation images could not be loaded.';$('viewNote').hidden=false;}
     }else if(player && (preservePose||JSON.stringify(options)!==previousChoices)){
